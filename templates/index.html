@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>DevOps To-Do List</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 20px auto; }
+        .done { text-decoration: line-through; color: grey; }
+        form { margin-bottom: 20px; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 5px; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+    <h1>Мой DevOps To-Do List</h1>
+
+    <form action="/add" method="POST">
+        <input type="text" name="todo_content" placeholder="Введите новую задачу..." required>
+        <button type="submit">Добавить</button>
+    </form>
+
+    <ul>
+        {% for todo in todos %}
+        <li>
+            <span class="{{ 'done' if todo.done }}">
+                {{ todo.content }}
+            </span>
+            &nbsp;
+            (<a href="{{ url_for('toggle_todo', todo_id=loop.index0) }}">{{ "Восстановить" if todo.done else "Выполнить" }}</a>)
+            | <a href="{{ url_for('delete_todo', todo_id=loop.index0) }}">Удалить</a>
+        </li>
+        {% else %}
+        <li>Пока нет задач! Добавьте первую.</li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+    <p><small>Эндпоинт для проверки здоровья: <a href="/health">/health</a></small></p>
+</body>
+</html>
