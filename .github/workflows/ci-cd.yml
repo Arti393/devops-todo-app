@@ -1,0 +1,36 @@
+name: CI/CD Pipeline for Flask Todo App
+
+on: # Триггеры: когда должен запускаться pipeline
+  push: # При пуше в любую ветку
+    branches: [ main, master ]
+  pull_request: # И при создании Pull Request
+    branches: [ main, master ]
+
+jobs: # Задачи, которые выполняет pipeline
+  test-and-build: # Эта задача тестирует и собирает приложение
+    runs-on: ubuntu-latest # Запускается на последней Ubuntu
+
+    steps: # Шаги задачи
+    # Шаг 1: Получить код из репозитория
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # Шаг 2: Настроить Python
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.13'
+
+    # Шаг 3: Установить зависимости
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install pytest # Устанавливаем pytest для запуска тестов
+
+    # Шаг 4: Запустить тесты
+    - name: Run tests with pytest
+      run: pytest test_app.py -v
+
+    # Шаг 5: Собрать Docker-образ
+    - name: Build Docker image
+      run: docker build -t todo-app:${{ github.sha }} .
